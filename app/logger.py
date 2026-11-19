@@ -15,8 +15,8 @@ logger.add(
     retention="7 days",
     compression="zip",
     level="INFO",
-    filter=lambda record: record["level"].name != "ERROR"
-    )
+    filter=lambda record: record["level"].name != "ERROR",
+)
 
 # ERROR log (includes only ERROR and above)
 logger.add(
@@ -24,8 +24,8 @@ logger.add(
     rotation="10 MB",
     retention="7 days",
     compression="zip",
-    level="ERROR"
-    )
+    level="ERROR",
+)
 
 # Optional: Also log to console
 logger.add(sys.stderr, level="INFO")

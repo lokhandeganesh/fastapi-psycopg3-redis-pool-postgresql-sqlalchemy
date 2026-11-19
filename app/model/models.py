@@ -20,11 +20,14 @@ from app.core.database import Base
 
 
 class UserJWT(Base):
-    __tablename__:ClassVar[str] = "users"
-    __table_args__:ClassVar[dict] = {"schema": "course"}
+    __tablename__: ClassVar[str] = "users"
+    __table_args__: ClassVar[dict] = {"schema": "course"}
 
     id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, nullable=False, server_default=text("uuid_generate_v4()")
+        UUID(as_uuid=True),
+        primary_key=True,
+        nullable=False,
+        server_default=text("uuid_generate_v4()"),
     )
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     secret: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -35,44 +38,34 @@ class UserJWT(Base):
 
 
 class PostJWT(Base):
-    __tablename__:ClassVar[str] = "posts"
-    __table_args__:ClassVar[dict] = {"schema": "course"}
+    __tablename__: ClassVar[str] = "posts"
+    __table_args__: ClassVar[dict] = {"schema": "course"}
 
     id = Column(BigInteger, primary_key=True, nullable=False)
     title = Column(String, nullable=False)
     content = Column(String, nullable=False)
-    published = Column(Boolean, server_default='TRUE', nullable=False)
+    published = Column(Boolean, server_default="TRUE", nullable=False)
     created_at = Column(
-        TIMESTAMP(timezone=True),
-        nullable=False,
-        server_default=text('now()')
-        )
+        TIMESTAMP(timezone=True), nullable=False, server_default=text("now()")
+    )
     owner_id = Column(
         UUID(as_uuid=True),
-        ForeignKey(
-            "course.users.id",
-            ondelete="CASCADE"),
-        nullable=False
-        )
+        ForeignKey("course.users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
 
     owner = relationship("UserJWT")
 
 
 class VoteJWT(Base):
-    __tablename__:ClassVar[str] = "votes"
-    __table_args__:ClassVar[dict] = {"schema": "course"}
+    __tablename__: ClassVar[str] = "votes"
+    __table_args__: ClassVar[dict] = {"schema": "course"}
 
     user_id = Column(
         UUID(as_uuid=True),
-        ForeignKey(
-            "course.users.id",
-            ondelete="CASCADE"),
-        primary_key=True
-        )
+        ForeignKey("course.users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
     post_id = Column(
-        BigInteger,
-        ForeignKey(
-            "course.posts.id",
-            ondelete="CASCADE"),
-        primary_key=True
-        )
+        BigInteger, ForeignKey("course.posts.id", ondelete="CASCADE"), primary_key=True
+    )
