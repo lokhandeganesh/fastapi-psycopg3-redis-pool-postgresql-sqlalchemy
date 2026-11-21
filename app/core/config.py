@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     # TOTP_ENCRYPTION_KEY: str  # Used to encrypt stored Base32 OTP secrets
     # PROJECT_NAME: str  # This will use in TOTP provisioning URI
 
+    # # Argon2 Password Hashing Parameters
+    TIME_COST: int
+    MEMORY_COST: int
+    PARALLELISM: int
+    HASH_LEN: int
+    SALT_LEN: int
+
     # Swagger / Docs security
     DOCSHIELD_ADMIN_PASS: str
     DOCSHIELD_DEVELOPER_PASS: str

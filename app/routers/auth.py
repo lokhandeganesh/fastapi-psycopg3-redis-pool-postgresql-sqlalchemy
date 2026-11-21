@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,10 +48,13 @@ async def login(
         )
 
     # check if password matches
-    if not utils.verify_password(user.secret, user_credentials.password):
+    is_valid = await run_in_threadpool(
+        utils.verify_password, user.secret, user_credentials.password
+    )
+    if not is_valid:
         logger.warning(f"Login failed for email: {user_credentials.username}")
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Invalid Credentials"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Credentials"
         )
 
     # Creating a JWT token

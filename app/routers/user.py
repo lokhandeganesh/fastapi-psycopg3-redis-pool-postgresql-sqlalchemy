@@ -2,6 +2,7 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,7 +29,7 @@ async def create_user(
 ):
 
     # hash the password - user.password
-    hashed_password = utils.hash_password(user.secret)
+    hashed_password = await run_in_threadpool(utils.hash_password, user.secret)
     # update the user.password with hashed password
     user.secret = hashed_password
 
@@ -96,7 +97,7 @@ async def update_user_info(
     id: uuid.UUID,
     user_info: schemas.UserInfoUpdate,
     db: DbSession,
-    users_data: Annotated[str, Depends(oauth2.get_current_user)],
+    users_data: Annotated[schemas.TokenData, Depends(oauth2.get_current_user)],
 ):
     # we can access user data from token_data
     # print(users_data)

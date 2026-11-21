@@ -2,32 +2,23 @@ import argon2
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHash, VerifyMismatchError
 
+from app.core.config import settings
 from app.logger import logger
+
+# Configure the algorithm
+password_hasher = PasswordHasher(
+    time_cost=settings.TIME_COST,  # Number of iterations
+    memory_cost=settings.MEMORY_COST,  # 100 MB in KiB
+    parallelism=settings.PARALLELISM,  # Number of parallel threads
+    hash_len=settings.HASH_LEN,  # Length of the hash in bytes
+    salt_len=settings.SALT_LEN,  # Length of the salt in bytes
+    type=argon2.Type.ID,
+)
 
 
 # Complete hashing function with parameters
 def hash_password(password):
-    # Configure the algorithm
-    time_cost = 2  # Number of iterations
-    memory_cost = 102400  # 100 MB in KiB
-    parallelism = 8  # Number of parallel threads
-    hash_len = 32  # Length of the hash in bytes
-    salt_len = 16  # Length of the salt in bytes
-
-    # Create the hasher
-    ph = argon2.PasswordHasher(
-        time_cost=time_cost,
-        memory_cost=memory_cost,
-        parallelism=parallelism,
-        hash_len=hash_len,
-        salt_len=salt_len,
-        type=argon2.Type.ID,  # Using Argon2id variant
-    )
-
-    # Hash the password (salt is generated automatically)
-    hash = ph.hash(password)
-
-    return hash
+    return password_hasher.hash(password)
 
 
 # Complete verification function
@@ -42,13 +33,10 @@ def hash_password(password):
 
 
 def verify_password(stored_hash, provided_password):
-    # Create the hasher
-    ph = PasswordHasher()
-
     try:
         # The verify method returns True if the password matches
         # It raises an exception if the password doesn't match
-        ph.verify(stored_hash, provided_password)
+        password_hasher.verify(stored_hash, provided_password)
         return True
     except VerifyMismatchError:
         # Password doesn't match

@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime, timedelta
+from typing import Annotated
 from zoneinfo import ZoneInfo
 
 import jwt
@@ -61,7 +62,9 @@ def verify_access_token(token: str, credentials_exceptions):
 
 
 # Dependency to get the current user from the token
-def get_current_user(token: str = Depends(oauth2_scheme)):
+def get_current_user(
+    token: Annotated[str, Depends(oauth2_scheme)],
+) -> schemas.TokenData:
     credentials_exceptions = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",

@@ -47,6 +47,14 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 DOCSHIELD_ADMIN_PASS=replace_me
 DOCSHIELD_DEVELOPER_PASS=replace_me
 DOCSHIELD_VIEWER_PASS=replace_me
+
+# Configure the Argon2 algorithm
+# replace values accordingly
+TIME_COST=1
+MEMORY_COST=1024
+PARALLELISM=4
+HASH_LEN=16
+SALT_LEN=8
 ```
 
 All variables shown above are required by the application settings. Generate a
