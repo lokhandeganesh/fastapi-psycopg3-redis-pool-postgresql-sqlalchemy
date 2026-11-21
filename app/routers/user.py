@@ -16,6 +16,7 @@ from app.security import oauth2
 
 # Implementing Argon2 password hashing
 from app.util import utils
+from app.util.cache import SmartCacheDep
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -144,4 +145,36 @@ async def update_user_info(
 
     logger.info(f"User information updated for user-id: {id}")
 
+    return user
+
+
+@router.get("/dashboard/{user_id}", response_model=schemas.UserOut)
+async def dashboard(
+    user_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    cache: SmartCacheDep,
+):
+    cache_key = f"user:{user_id.hex}"
+    cached = await cache.get(cache_key)
+    if cached is not None:
+        logger.info(f"from cache -user information retrieved for user-id:{user_id}")
+        return cached
+
+    stmt = select(models.UserJWT.id, models.UserJWT.email).where(
+        models.UserJWT.id == user_id
+    )
+    result = await db.execute(stmt)
+
+    user = result.mappings().one_or_none()
+
+    if not user:
+        logger.error(f"user not found for user-id:{user_id}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"User with id:{user_id} does not exist.",
+        )
+
+    logger.info(f"user information retrieved for user-id:{user_id}")
+
+    await cache.set(cache_key, user, ttl=300)
     return user

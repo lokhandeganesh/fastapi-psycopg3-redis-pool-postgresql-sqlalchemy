@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     REDIS_PASSWORD: str
     REDIS_DB: int
     REDIS_MAX_CONNECTIONS: int
+    # REDIS_PREFIX:str
 
     # # Argon2 Password Hashing Parameters
     TIME_COST: int
