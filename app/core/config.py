@@ -18,8 +18,15 @@ class Settings(BaseSettings):
     PRE_AUTH_TOKEN_EXPIRE_MINUTES: int = 5  # Temporary token for 2FA step
 
     # # 2FA / TOTP Security
-    # TOTP_ENCRYPTION_KEY: str  # Used to encrypt stored Base32 OTP secrets
-    # PROJECT_NAME: str  # This will use in TOTP provisioning URI
+    TOTP_ENCRYPTION_KEY: str  # Used to encrypt stored Base32 OTP secrets
+    PROJECT_NAME: str  # This will use in TOTP provisioning URI
+
+    # Redis Configuration
+    REDIS_HOST: str
+    REDIS_PORT: int
+    REDIS_PASSWORD: str
+    REDIS_DB: int
+    REDIS_MAX_CONNECTIONS: int
 
     # # Argon2 Password Hashing Parameters
     TIME_COST: int

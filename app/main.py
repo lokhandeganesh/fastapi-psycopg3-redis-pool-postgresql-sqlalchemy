@@ -4,13 +4,16 @@ from typing import Annotated
 from fastapi import Depends, FastAPI  # , HTTPException, status
 from fastapi.responses import FileResponse
 from fastapi_docshield import DocShield
+from redis_fastapi import AsyncRedisDep, FastAPIRedis
+
+# Sqlalchemy imports
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.database import engine, get_db  # , init_db
 
-# from app.core.redis import RedisManager
+# from app.core.redis import RedisManager, get_redis
 from app.logger import logger
 from app.routers import auth
 from app.routers.user import router as user_router
@@ -21,8 +24,12 @@ async def lifespan(app: FastAPI):
     # Test connection on startup
     try:
         # # Startup
-        # RedisManager.get_pool()
+        # # Redis
+        # redis_client = await get_redis()
+        # await redis_client.ping()
+        # logger.info("Redis connection successful")
 
+        # Postgresql
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1;"))
             logger.info("Database connection successful")
@@ -41,6 +48,7 @@ async def lifespan(app: FastAPI):
     # # Shutdown
     # if RedisManager.pool:
     #     await RedisManager.pool.disconnect()
+    #     logger.info("Redis connection pool closed")
 
     # Clean up connection pool on shutdown
     await engine.dispose()
@@ -57,6 +65,9 @@ app = FastAPI(
     # makes curl show /webservice/...
     servers=[{"url": "/webservice"}],
 )
+
+# Wraps the existing lifespan to manage the Redis connection pool
+FastAPIRedis(app).lifespan()
 
 
 # Include the created routers
@@ -119,3 +130,9 @@ async def db_health_check(db: Annotated[AsyncSession, Depends(get_db)]):
     except Exception as e:
         logger.error(f"Database health check failed: {e}")
         raise
+
+
+@app.get("/health/redis", include_in_schema=False)
+async def redis_health_check(redis: AsyncRedisDep):
+    pong = await redis.ping()
+    return {"status": "online" if pong else "offline"}
