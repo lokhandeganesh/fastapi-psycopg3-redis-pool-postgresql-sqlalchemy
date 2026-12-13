@@ -32,6 +32,10 @@ class UserJWT(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     secret: Mapped[str] = mapped_column(String(255), nullable=False)
     phone_number: Mapped[str] = mapped_column(String(255), nullable=True)
+    totp_secret: Mapped[str] = mapped_column(String(255), nullable=True)
+    is_2fa_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

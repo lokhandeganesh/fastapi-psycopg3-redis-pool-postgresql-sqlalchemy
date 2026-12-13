@@ -24,11 +24,6 @@ async def lifespan(app: FastAPI):
     # Test connection on startup
     try:
         # # Startup
-        # # Redis
-        # redis_client = await get_redis()
-        # await redis_client.ping()
-        # logger.info("Redis connection successful")
-
         # Postgresql
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1;"))
@@ -46,9 +41,6 @@ async def lifespan(app: FastAPI):
     yield
 
     # # Shutdown
-    # if RedisManager.pool:
-    #     await RedisManager.pool.disconnect()
-    #     logger.info("Redis connection pool closed")
 
     # Clean up connection pool on shutdown
     await engine.dispose()
