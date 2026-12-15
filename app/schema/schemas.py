@@ -30,9 +30,27 @@ class UserLogin(BaseModel):
 
 
 class Token(BaseModel):
-    access_token: str
-    token_type: str
+    access_token: str | None = None
+    pre_auth_token: str | None = None
+    token_type: str = "bearer"
+    requires_2fa: bool = False
 
 
 class TokenData(BaseModel):
-    id: uuid.UUID | None = None
+    id: uuid.UUID
+    jti: str
+    exp: int
+
+
+class TOTPSetupOut(BaseModel):
+    secret: str
+    provisioning_uri: str
+
+
+class TOTPVerifyRequest(BaseModel):
+    code: str
+
+
+class TOTPConfirmLoginRequest(BaseModel):
+    pre_auth_token: str
+    code: str
