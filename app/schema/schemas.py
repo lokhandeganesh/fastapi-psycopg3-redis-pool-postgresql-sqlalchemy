@@ -3,17 +3,21 @@ import uuid
 
 from pydantic import BaseModel, ConfigDict, EmailStr
 
+from app.model.models import UserPriority
+
 
 class UserCreate(BaseModel):
     email: EmailStr
     # phone_number: Optional[str] = None
     phone_number: str | None = None
     secret: str
+    priority: UserPriority = UserPriority.USER
 
 
 class UserOut(BaseModel):
     id: uuid.UUID
     email: EmailStr
+    priority: UserPriority
     # created_at: datetime = current_datetime_local
 
     # Modern Pydantic v2 configuration format

@@ -155,6 +155,7 @@ async def confirm_2fa(
 async def verify_2fa_login(
     payload: schemas.TOTPConfirmLoginRequest,
     db: DbSession,
+    redis: AsyncRedisDep,
 ):
     """
     Verify Two-Factor Authentication (2FA) during login.
@@ -162,6 +163,7 @@ async def verify_2fa_login(
         payload (schemas.TOTPConfirmLoginRequest):
             The pre-auth token and TOTP code provided by the user.
         db (AsyncSession): The database session.
+        redis (AsyncRedisDep): The Redis dependency for token blacklisting.
     Returns:
         schemas.Token: A dictionary containing the access token and token type.
     Raises:
@@ -182,6 +184,17 @@ async def verify_2fa_login(
         logger.warning(f"Invalid pre-auth token during 2FA verification: {e.detail}")
         raise
 
+    # Reject if this pre-auth token has already been used (blacklisted)
+    if await redis.exists(f"blacklist:{token_data.jti}"):
+        logger.warning(
+            f"Pre-auth token with jti {token_data.jti} has already been used."
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Pre-auth token has already been used",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     # Retrieve the user from the database
     stmt = select(models.UserJWT).where(models.UserJWT.id == token_data.id)
     user = (await db.execute(stmt)).scalar_one_or_none()
@@ -199,6 +212,15 @@ async def verify_2fa_login(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid 2FA code",
+        )
+
+    # Blacklist the pre-auth token for its remaining TTL (<= 5 minutes)
+    remaining_ttl = int(token_data.exp - datetime.now(tz=UTC).timestamp())
+    if remaining_ttl > 0:
+        await redis.setex(
+            f"blacklist:{token_data.jti}",
+            remaining_ttl,
+            "used",
         )
 
     # Create an access token for the user
